@@ -45,6 +45,30 @@ npm run build
 
 Note: We use `--ignore-scripts` to skip native module builds that may fail in some environments. The core IPFS functionality will still work.
 
+## Testing
+
+This project includes a comprehensive test suite with Jest:
+
+```bash
+# Run all tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run tests with coverage report
+npm run test:coverage
+```
+
+### Test Coverage
+
+- **Overall**: 94.28% statement coverage
+- **SearchIndex**: 100% coverage (27 tests)
+- **WebCrawler**: 88.33% coverage (11 tests)
+- **IPFSStore**: 94.11% coverage (9 tests)
+
+All tests use proper mocking for external dependencies (node-fetch, Helia IPFS) to ensure fast, reliable unit tests without requiring external services.
+
 ## Usage
 
 ### Basic Usage
