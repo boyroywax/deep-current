@@ -1,0 +1,33 @@
+{
+  "name": "p2p-web-crawler-ipfs",
+  "version": "0.1.0",
+  "description": "A peer-to-peer web crawler and search index built with Helia IPFS",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc && node dist/index.js",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "ipfs",
+    "helia",
+    "web-crawler",
+    "p2p",
+    "search-index"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "helia": "^5.0.0",
+    "@helia/unixfs": "^4.0.0",
+    "@helia/strings": "^4.0.0",
+    "cheerio": "^1.0.0",
+    "node-fetch": "^3.3.2"
+  }
+}

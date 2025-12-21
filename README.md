@@ -1,0 +1,263 @@
+# P2P Web Crawler with IPFS Search Index
+
+A peer-to-peer web crawler and search index built with TypeScript and Helia IPFS. This prototype demonstrates how to create a decentralized search engine where crawled content and search indices are stored on IPFS and can be shared across a P2P network.
+
+## Features
+
+- **Web Crawler**: Fetches and parses web pages with configurable depth and limits
+- **IPFS Storage**: Stores crawled content using Helia IPFS with content addressing
+- **Search Index**: Builds an inverted index for full-text search
+- **P2P Distribution**: Share search indices via IPFS CIDs
+- **TypeScript**: Fully typed codebase for better developer experience
+
+## Architecture
+
+```
+┌─────────────┐
+│ Web Crawler │ ──> Fetches pages from the web
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│ IPFS Store  │ ──> Stores content with CIDs
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│Search Index │ ──> Builds searchable index
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│  IPFS CID   │ ──> Shareable search index
+└─────────────┘
+```
+
+## Installation
+
+```bash
+# Install dependencies
+npm install --ignore-scripts
+
+# Build TypeScript
+npm run build
+```
+
+Note: We use `--ignore-scripts` to skip native module builds that may fail in some environments. The core IPFS functionality will still work.
+
+## Usage
+
+### Basic Usage
+
+```bash
+# Crawl a website and build a search index
+npm run dev
+
+# Crawl a specific URL
+npm run dev -- https://example.com
+```
+
+### Programmatic Usage
+
+```typescript
+import { WebCrawler } from './crawler.js';
+import { IPFSStore } from './ipfs-store.js';
+import { SearchIndex } from './search-index.js';
+
+// Initialize IPFS
+const ipfsStore = new IPFSStore();
+await ipfsStore.init();
+
+// Crawl websites
+const crawler = new WebCrawler({
+  maxDepth: 2,
+  maxPages: 10,
+  delayMs: 1000,
+});
+
+const pages = await crawler.crawl('https://example.com');
+
+// Store in IPFS
+for (const page of pages) {
+  page.cid = await ipfsStore.storePage(page);
+}
+
+// Build search index
+const searchIndex = new SearchIndex();
+searchIndex.buildIndex(pages);
+
+// Search
+const results = searchIndex.search('query term');
+
+// Store index in IPFS for sharing
+const indexData = searchIndex.export();
+const indexCid = await ipfsStore.storeIndex(indexData);
+console.log('Share this CID:', indexCid);
+```
+
+### Loading a Shared Index
+
+```typescript
+// Someone shares an index CID with you
+const sharedIndexCid = 'bafybeig...';
+
+// Retrieve it from IPFS
+const indexData = await ipfsStore.getIndex(sharedIndexCid);
+
+// Load into search index
+const searchIndex = new SearchIndex();
+searchIndex.import(indexData);
+
+// Now you can search the shared index
+const results = searchIndex.search('example');
+```
+
+## How It Works
+
+### 1. Web Crawling
+
+The `WebCrawler` class:
+- Starts from a seed URL
+- Fetches and parses HTML content
+- Extracts links and follows them up to a specified depth
+- Respects crawl delays to be polite to servers
+- Filters links to stay within allowed domains
+
+### 2. IPFS Storage
+
+The `IPFSStore` class uses Helia to:
+- Store crawled pages as content-addressed data
+- Each page gets a unique CID (Content Identifier)
+- Data is stored in a distributed hash table (DHT)
+- Content can be retrieved by anyone with the CID
+
+### 3. Search Indexing
+
+The `SearchIndex` class:
+- Tokenizes page content into searchable terms
+- Builds an inverted index (term → pages)
+- Tracks term frequency for relevance scoring
+- Generates snippets highlighting search terms
+
+### 4. P2P Distribution
+
+The entire search index can be:
+- Exported to JSON
+- Stored in IPFS with a single CID
+- Shared across the network
+- Loaded by anyone with the CID
+
+## Configuration
+
+### Crawler Configuration
+
+```typescript
+const crawler = new WebCrawler({
+  maxDepth: 2,        // How deep to crawl
+  maxPages: 10,       // Maximum pages to crawl
+  delayMs: 1000,      // Delay between requests
+  allowedDomains: ['example.com'], // Optional domain filter
+});
+```
+
+## Project Structure
+
+```
+src/
+├── types.ts         # TypeScript type definitions
+├── crawler.ts       # Web crawler implementation
+├── ipfs-store.ts    # IPFS storage layer
+├── search-index.ts  # Search index implementation
+└── index.ts         # Main application entry point
+```
+
+## API Reference
+
+### WebCrawler
+
+- `crawl(seedUrl: string): Promise<CrawledPage[]>` - Start crawling from a URL
+- `getStats()` - Get crawl statistics
+
+### IPFSStore
+
+- `init()` - Initialize the IPFS node
+- `storePage(page: CrawledPage): Promise<string>` - Store a page, returns CID
+- `getPage(cid: string): Promise<CrawledPage>` - Retrieve a page by CID
+- `storeIndex(index: any): Promise<string>` - Store search index, returns CID
+- `getIndex(cid: string): Promise<any>` - Retrieve index by CID
+- `getNodeInfo()` - Get IPFS node information
+- `stop()` - Stop the IPFS node
+
+### SearchIndex
+
+- `buildIndex(pages: CrawledPage[])` - Build index from pages
+- `search(query: string, limit?: number): SearchResult[]` - Search the index
+- `export()` - Export index to JSON
+- `import(data: any)` - Import index from JSON
+- `getStats()` - Get index statistics
+
+## Example Output
+
+```
+=== P2P Web Crawler with IPFS ===
+
+Initializing Helia IPFS node...
+IPFS node initialized
+Peer ID: 12D3KooW...
+
+Starting crawl from: https://example.com
+
+Crawling: https://example.com (depth: 0)
+Stored page https://example.com with CID: bafybeig...
+
+Crawled 5 pages
+
+Index Statistics:
+- Unique terms: 234
+- Indexed pages: 5
+- Avg terms/page: 46.80
+
+Search index stored in IPFS:
+CID: bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi
+
+=== Example Searches ===
+
+Query: "example"
+Found 3 results:
+
+1. Example Domain
+   URL: https://example.com
+   CID: bafybeig...
+   Relevance: 8
+   Snippet: ...This domain is for use in illustrative examples...
+```
+
+## Use Cases
+
+1. **Decentralized Search**: Build and share search indices without central servers
+2. **Archive Distribution**: Preserve and distribute web archives via IPFS
+3. **Research**: Create domain-specific search engines
+4. **Content Discovery**: Help users find content in P2P networks
+
+## Limitations & Future Improvements
+
+- Currently stores everything in memory
+- No persistent storage between runs
+- Limited P2P networking (node-datachannel disabled)
+- Basic search relevance algorithm
+- No robots.txt compliance yet
+
+Future enhancements could include:
+- Persistent storage with databases
+- Advanced relevance ranking (TF-IDF, PageRank)
+- Distributed crawling across multiple nodes
+- Full P2P discovery and replication
+- Web UI for search interface
+
+## License
+
+MIT
+
+## Contributing
+
+This is a prototype for demonstration purposes. Feel free to fork and extend!
