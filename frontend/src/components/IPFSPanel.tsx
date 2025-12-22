@@ -42,13 +42,21 @@ export function IPFSPanel({
         {isInitializing && (
           <div className="loading">
             <div className="spinner"></div>
-            <span>Initializing IPFS node...</span>
+            <span>Initializing IPFS node... (this may take a moment)</span>
           </div>
         )}
 
         {error && (
           <div className="error-message">
             <strong>Error:</strong> {error}
+            {error.includes('timed out') && (
+              <p className="error-hint">
+                Network connectivity issue. You can still use the crawler and search locally.
+                <button onClick={onInitialize} className="btn-retry">
+                  Retry Connection
+                </button>
+              </p>
+            )}
           </div>
         )}
 

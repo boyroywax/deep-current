@@ -12,7 +12,9 @@
   "dependencies": {
     "@helia/strings": "^5.0.3",
     "@helia/unixfs": "^6.0.4",
+    "blockstore-core": "^6.1.1",
     "cheerio": "^1.1.2",
+    "datastore-core": "^11.0.2",
     "helia": "^6.0.14",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

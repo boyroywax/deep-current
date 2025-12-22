@@ -6,6 +6,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { createHelia } from 'helia';
 import { unixfs } from '@helia/unixfs';
 import { strings } from '@helia/strings';
+import { MemoryBlockstore } from 'blockstore-core';
+import { MemoryDatastore } from 'datastore-core';
 import type { Helia } from 'helia';
 import type { UnixFS } from '@helia/unixfs';
 import type { Strings } from '@helia/strings';
@@ -26,26 +28,52 @@ export function useIPFS() {
     setIsInitializing(true);
     setError(null);
 
-    try {
-      console.log('Initializing Helia IPFS node...');
-      const node = await createHelia();
-      const fileSystem = unixfs(node);
-      const str = strings(node);
+    const maxRetries = 3;
+    let lastError: Error | null = null;
 
-      setHelia(node);
-      setFs(fileSystem);
-      setStringStore(str);
-      setPeerId(node.libp2p.peerId.toString());
-      setIsReady(true);
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        console.log(`Initializing Helia IPFS node (attempt ${attempt}/${maxRetries})...`);
+        
+        // Create Helia with in-memory storage to avoid network fetch issues
+        // This makes the node work offline-first without needing to fetch remote settings
+        const blockstore = new MemoryBlockstore();
+        const datastore = new MemoryDatastore();
+        
+        const node = await createHelia({
+          blockstore,
+          datastore,
+          start: true,
+        });
+        
+        const fileSystem = unixfs(node);
+        const str = strings(node);
 
-      console.log('IPFS node ready:', node.libp2p.peerId.toString());
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unknown error';
-      setError(message);
-      console.error('Failed to initialize IPFS:', err);
-    } finally {
-      setIsInitializing(false);
+        setHelia(node);
+        setFs(fileSystem);
+        setStringStore(str);
+        setPeerId(node.libp2p.peerId.toString());
+        setIsReady(true);
+
+        console.log('IPFS node ready:', node.libp2p.peerId.toString());
+        return; // Success, exit the retry loop
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error('Unknown error');
+        console.warn(`IPFS initialization attempt ${attempt} failed:`, lastError.message);
+        
+        // If it's a network error and we have retries left, wait and try again
+        if (attempt < maxRetries && (lastError.message.includes('timed out') || lastError.message.includes('fetch'))) {
+          console.log(`Retrying in 2 seconds...`);
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+      }
     }
+
+    // All retries failed
+    const message = lastError?.message || 'Failed to initialize IPFS after multiple attempts';
+    setError(message);
+    console.error('Failed to initialize IPFS:', lastError);
+    setIsInitializing(false);
   }, [isInitializing, isReady]);
 
   const storePage = useCallback(async (page: CrawledPage): Promise<string | null> => {
