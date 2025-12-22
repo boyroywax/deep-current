@@ -13,6 +13,14 @@ A peer-to-peer web crawler and search index built with TypeScript and Helia IPFS
 - **Search Index**: Builds an inverted index for full-text search
 - **P2P Distribution**: Share search indices via IPFS CIDs
 - **TypeScript**: Fully typed codebase for better developer experience
+- **Interactive Frontend**: React-based web interface for easy crawling and searching
+
+## Project Structure
+
+This project includes both a Node.js backend and a React frontend:
+
+- **Backend** (`src/`) - Node.js CLI application for crawling and indexing
+- **Frontend** (`frontend/`) - React web app with browser-based IPFS
 
 ## Architecture
 
@@ -75,7 +83,7 @@ All tests use proper mocking for external dependencies (node-fetch, Helia IPFS) 
 
 ## Usage
 
-### Basic Usage
+### Backend (Node.js CLI)
 
 ```bash
 # Crawl a website and build a search index
@@ -84,6 +92,32 @@ npm run dev
 # Crawl a specific URL
 npm run dev -- https://example.com
 ```
+
+### Frontend (React Web App)
+
+The frontend provides an interactive web interface for crawling and searching:
+
+```bash
+# Navigate to frontend directory
+cd frontend
+
+# Install dependencies
+npm install --ignore-scripts
+
+# Start development server
+npm run dev
+```
+
+Then open `http://localhost:5173` in your browser.
+
+**Frontend Features:**
+- Visual web crawler interface
+- Real-time crawl progress
+- Interactive search with live results
+- IPFS integration for storing and sharing indices
+- Responsive design for desktop and mobile
+
+See [`frontend/README.md`](frontend/README.md) for detailed frontend documentation.
 
 ### Programmatic Usage
 
