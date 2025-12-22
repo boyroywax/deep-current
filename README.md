@@ -1,5 +1,9 @@
 # P2P Web Crawler with IPFS Search Index
 
+[![CI](https://github.com/boyroywax/Deep-current/actions/workflows/ci.yml/badge.svg)](https://github.com/boyroywax/Deep-current/actions/workflows/ci.yml)
+[![Code Quality](https://github.com/boyroywax/Deep-current/actions/workflows/code-quality.yml/badge.svg)](https://github.com/boyroywax/Deep-current/actions/workflows/code-quality.yml)
+[![CD](https://github.com/boyroywax/Deep-current/actions/workflows/cd.yml/badge.svg)](https://github.com/boyroywax/Deep-current/actions/workflows/cd.yml)
+
 A peer-to-peer web crawler and search index built with TypeScript and Helia IPFS. This prototype demonstrates how to create a decentralized search engine where crawled content and search indices are stored on IPFS and can be shared across a P2P network.
 
 ## Features
@@ -277,6 +281,88 @@ Future enhancements could include:
 - Distributed crawling across multiple nodes
 - Full P2P discovery and replication
 - Web UI for search interface
+
+## CI/CD Pipeline
+
+This project includes a comprehensive CI/CD pipeline using GitHub Actions:
+
+### Continuous Integration (CI)
+
+The CI pipeline runs automatically on every push and pull request:
+
+- **Multi-version testing**: Tests run on Node.js 18.x, 20.x, and 22.x
+- **Build verification**: Ensures the TypeScript compilation succeeds
+- **Test execution**: Runs the complete test suite with coverage reporting
+- **Code coverage**: Uploads coverage reports to Codecov (optional)
+- **Security audit**: Checks for known vulnerabilities in dependencies
+
+### Code Quality Checks
+
+Automated code quality checks include:
+
+- **TypeScript type checking**: Ensures type safety across the codebase
+- **Format checking**: Verifies code formatting consistency (Prettier, if configured)
+- **Dependency review**: Analyzes new dependencies in pull requests for security and licensing issues
+
+### Pull Request Automation
+
+Pull requests benefit from additional automation:
+
+- **Coverage reporting**: Automatic test coverage comments on PRs
+- **Size labeling**: PRs are automatically labeled by size (XS, S, M, L, XL)
+- **Title convention checking**: Suggests conventional commit format for PR titles
+
+### Continuous Deployment (CD)
+
+The CD pipeline handles package publishing:
+
+- **Automatic publishing**: Publishes to npm when a new release is created
+- **Manual deployment**: Supports manual deployment via workflow dispatch
+- **Version management**: Automatically creates Git tags for new versions
+- **GitHub releases**: Creates release notes for published versions
+
+### Nightly Builds
+
+Scheduled nightly builds provide ongoing quality assurance:
+
+- **Daily test runs**: Complete test suite runs every night at 2 AM UTC
+- **Dependency audits**: Regular security checks for vulnerabilities
+- **Outdated packages**: Reports on dependencies that need updating
+- **Coverage tracking**: Maintains historical coverage data
+
+### Workflows Overview
+
+| Workflow | Trigger | Purpose |
+|----------|---------|---------|
+| `ci.yml` | Push, PR | Run tests and build verification |
+| `code-quality.yml` | Push, PR | Type checking and code quality |
+| `pr-automation.yml` | PR events | Add labels, coverage comments |
+| `cd.yml` | Release, Manual | Publish package to npm |
+| `nightly.yml` | Schedule, Manual | Nightly tests and security audits |
+
+### Setting Up CI/CD
+
+To enable full CI/CD functionality, configure these secrets in your repository:
+
+1. **NPM_TOKEN**: Required for publishing to npm (Settings → Secrets → Actions)
+2. **CODECOV_TOKEN**: Optional, for coverage reporting (get from codecov.io)
+
+### Running Workflows Locally
+
+You can test workflows locally using [act](https://github.com/nektos/act):
+
+```bash
+# Install act
+brew install act  # macOS
+# or
+curl https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash
+
+# Run CI workflow
+act push
+
+# Run PR workflow
+act pull_request
+```
 
 ## License
 
