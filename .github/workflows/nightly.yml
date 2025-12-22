@@ -10,6 +10,8 @@ jobs:
   nightly-test:
     name: Nightly Test Suite
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     
     steps:
       - name: Checkout code
@@ -52,6 +54,8 @@ jobs:
   dependency-audit:
     name: Dependency Security Audit
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     
     steps:
       - name: Checkout code
@@ -98,6 +102,8 @@ jobs:
   check-outdated:
     name: Check Outdated Dependencies
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     
     steps:
       - name: Checkout code
