@@ -30,7 +30,7 @@ jobs:
         run: npm run test:coverage
       
       - name: Archive coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: coverage-report-${{ github.sha }}
           path: coverage/
@@ -92,7 +92,7 @@ jobs:
           fi
       
       - name: Upload audit report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: security-audit-report-${{ github.sha }}
           path: audit-report.json
@@ -128,7 +128,7 @@ jobs:
           fi
       
       - name: Upload outdated report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: outdated-dependencies-${{ github.sha }}
           path: outdated.json
